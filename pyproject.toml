@@ -38,7 +38,7 @@ dependencies = [
     "langchain-google-vertexai==0.0.5",
     "langchain-openai==0.0.8",
     "langchain-groq==0.1.4",
-    "langchain==0.1.16",
+    "langchain==0.2.5",
     "langserve==0.0.34",
     "linkml==1.6.1",
     "lxml==4.9.4",
@@ -60,9 +60,9 @@ dependencies = [
     "splinter==0.20.1",
     "sqlalchemy==2.0.21",
     "sse_starlette==1.8.2",
-    "torch==2.1.2",
+    "torch==2.2.0",
     "trafilatura==1.9.0",
-    "transformers==4.39.3",
+    "transformers==4.48.0",
 ]
 
 [project.optional-dependencies]

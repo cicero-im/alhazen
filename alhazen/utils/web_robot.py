@@ -47,7 +47,7 @@ def retrieve_pdf_from_doidotorg(doi, base_dir, headless=False):
                 hrefs.add(link['href'])
 
         for link in sorted(list(hrefs), key=len):
-            response = requests.get(link)
+            response = requests.get(link, timeout=60)
             with open(base_dir+'/'+doi+'.pdf', 'wb') as f:
                 f.write(response.content)
             try: 
@@ -92,12 +92,12 @@ def retrieve_full_text_links_from_biorxiv(doi, base_dir):
     files = []
     for link in hrefs:
         if link.endswith('.pdf'):
-            response = requests.get(link)
+            response = requests.get(link, timeout=60)
             with open(base_dir+'/'+doi+'.pdf', 'wb') as f:
                 f.write(response.content)
             files.append(base_dir+'/'+doi+'.pdf')
         elif link.endswith('.xml'):
-            response = requests.get(link)
+            response = requests.get(link, timeout=60)
             with open(base_dir+'/'+doi+'.nxml', 'wb') as f:
                 f.write(response.content)
             files.append(base_dir+'/'+doi+'.nxml')

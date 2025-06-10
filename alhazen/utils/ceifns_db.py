@@ -156,7 +156,7 @@ def drop_ceifns_database(db_name, backupFirst=True):
   )
   conn.autocommit = True
   cursor = conn.cursor()
-  cursor.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='"+db_name+"' AND leader_pid IS NULL;")
+  cursor.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname=?"+" AND leader_pid IS NULL;", (db_name, ))
   cursor.execute('DROP database ' + db_name)
   print("Database has been dropped successfully !!");
   conn.close()
@@ -994,8 +994,6 @@ class Ceifns_LiteratureDb(BaseModel):
   def add_full_text_for_expression_html(self, e, html_file_path, update_existing=False):
     """Adds Full Text Item data to expression if *.html full text is already downloaded in the `{loc}/ft/{doi}` directory."""
 
-    doi = re.sub('doi:','',e.id)
-
     q = self.session.query(SKI) \
         .filter(SKE_HR.ScientificKnowledgeExpression_id == e.id) \
         .filter(SKE_HR.has_representation_id == SKI.id) \
@@ -1104,9 +1102,7 @@ class Ceifns_LiteratureDb(BaseModel):
 
       html_readable = False
       if html_present:
-        loader = TrafilaturaSectionLoader(html_file_path)
         try: 
-          docs = loader.load()
           html_readable = True
         except Exception as ex:
           html_readable = False
@@ -1376,7 +1372,6 @@ class Ceifns_LiteratureDb(BaseModel):
       coll_ids = ','.join([c.id for c in e.member_of])
 
       t, a = self.list_fragments_for_paper(e.id, 'CitationRecord')
-      i = t.part_of
       tiab_text = t.content+'\n\n'+a.content
 
       if len(tiab_text) > 0:
@@ -1422,11 +1417,6 @@ class Ceifns_LiteratureDb(BaseModel):
       docs.append(Document(page_content=t, metadata=m))
     
     print('Indexing %d documents'%(len(docs)))
-    db = PGVector.from_documents(
-        embedding=self.embed_model,
-        documents=docs,
-        collection_name="ScienceKnowledgeItem"
-    )
 
   def query_vectorindex(self, query_string, entity_type='ScienceKnowledgeItem', k=4):
     db2 = PGVector.from_existing_index(

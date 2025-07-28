@@ -286,7 +286,7 @@ class EFetchQuery:
                 i += 1
                 if i >= page_size:
                     print('   running query')
-                    r = requests.post(url, data=payload)
+                    r = requests.post(url, data=payload, timeout=60)
                     efetch_data = r.content.decode('utf-8')
                     df = self._generate_mesh_rows_from_medline_records(efetch_data)
                     efetch_df = efetch_df.append(df)
@@ -301,7 +301,7 @@ class EFetchQuery:
                 print("URLError({0}): {1}".format(e.errno, e.strerror))
 
         if payload[-1] != '=':
-            r = requests.post(url, data=payload)
+            r = requests.post(url, data=payload, timeout=60)
             efetch_data = r.content.decode('utf-8')
             df = self._generate_mesh_rows_from_medline_records(efetch_data)
             efetch_df = efetch_df.append(df)
@@ -385,7 +385,7 @@ class EFetchQuery:
 # %% ../../nbs/utils/36_search_engine_eutils.ipynb 7
 def download_file(url, local_filename):
     """Downloads a file from an URL to a local disk"""
-    with requests.get(url, stream=True) as r:
+    with requests.get(url, stream=True, timeout=60) as r:
         r.raise_for_status()
         with open(local_filename, 'wb') as f:
             for chunk in r.iter_content(chunk_size=8192): 
@@ -748,7 +748,7 @@ def download_full_text_paper_for_doi(doi, path, headless=True):
     # Check if the paper is open access from UnPayWall
     dev_email = os.environ.get('DEV_EMAIL', 'gully.burns@chanzuckerberg.com') 
     stem_url = 'https://api.unpaywall.org/v2/'
-    resp = requests.get(stem_url+doi+'?email='+dev_email).json()
+    resp = requests.get(stem_url+doi+'?email='+dev_email, timeout=60).json()
     if resp.get('is_oa', False) is False:
         return False
 

@@ -65,7 +65,7 @@ def get_ft_url_from_doi(doi, file_path):
     first_author = df['last_name'].values[0]
     year = df['year'].values[0]  
     url = df['full_text_url'].values[0]
-    xml = requests.get(url).text
+    xml = requests.get(url, timeout=60).text
 
     with open(file_path, 'w') as f:
         f.write(xml)
@@ -512,7 +512,7 @@ class NxmlDoc:
             pmids = []
             for i in range(0, len(clauses), 50):
                 query1 = '+OR+'.join(clauses[i:i+50])
-                r1 = requests.get(stem1+'&db=pubmed&term='+query1)
+                r1 = requests.get(stem1+'&db=pubmed&term='+query1, timeout=60)
                 soup2 = BeautifulSoup(r1.text, "lxml-xml")
                         
                 for id in soup2.find_all('id'):
@@ -521,7 +521,7 @@ class NxmlDoc:
             stem2 = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&api_key='+pubmed_api_key
             for i in range(0, len(pmids), 50):
                 query2 = ','.join(clauses[i:i+50])
-                r2 = requests.get(stem2+'&db=pubmed&id='+query2)
+                r2 = requests.get(stem2+'&db=pubmed&id='+query2, timeout=60)
                 soup2 = BeautifulSoup(r2.text, "lxml-xml")
                 for article_tag in soup2.find_all('PubmedArticle'):
                     first_author = article_tag.find('Author').find('LastName').text

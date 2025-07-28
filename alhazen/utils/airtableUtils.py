@@ -35,7 +35,7 @@ class AirtableUtils:
     """ Read an airtable into a Pandas Dataframe. 
     """
     url = self._get_airtable_url(file, table)
-    x = requests.get(url)
+    x = requests.get(url, timeout=60)
     js = json.loads(x.text)
     if( js.get('records') is None ):
       raise Exception("Airtable "+url+" not found." )
@@ -67,7 +67,7 @@ class AirtableUtils:
       else:
         url = base_url
       #print(url)
-      r = requests.get(url, headers=headers)      
+      r = requests.get(url, headers=headers, timeout=60)      
       rdata = json.loads(r.text)
       #print(len(rdata.get('records',[])))
       #print(rdata)
@@ -110,7 +110,7 @@ class AirtableUtils:
     for i, row in df.iterrows():
       if i % 10 == 0 and i > 0:
         records = []
-        r = requests.post(url, headers=headers, data=payload)      
+        r = requests.post(url, headers=headers, data=payload, timeout=60)      
       records.append(fields_json = json.dumps(mnrow.to_dict()))
     airtable_data = r.content.decode('utf-8')
 
@@ -123,13 +123,13 @@ class AirtableUtils:
     for i, row in tqdm(enumerate(records)):
       if i % 10 == 0 and i > 0:
         payload = json.dumps({'records':rec_set}) 
-        r = requests.post(url, headers=headers, data=payload)  
+        r = requests.post(url, headers=headers, data=payload, timeout=60)  
         print(r.text)
         rec_set = []
       rec_set.append({'fields':row})   
     if len(records)>0:
       payload = json.dumps({'records':rec_set}) 
-      r = requests.post(url, headers=headers, data=payload)   
+      r = requests.post(url, headers=headers, data=payload, timeout=60)   
       print(r.text)
       
 

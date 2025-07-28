@@ -277,7 +277,7 @@ class HuridocsPDFLoader(BasePDFLoader):
         try:
             # check that the server's up and running
             url = 'http://'+host+':5051/info'
-            r = requests.get(url)
+            r = requests.get(url, timeout=60)
         except Exception as e:
             raise Exception(
                 "Huridocs `pdf_paragraphs_extraction` service not running. " + \
@@ -342,7 +342,7 @@ class HuridocsPDFParser(BaseBlobParser):
 
             url = 'http://'+self.host+':5051'
             files = {'file': file_path}
-            r = requests.post(url, files=files)
+            r = requests.post(url, files=files, timeout=60)
             paragraphs = r.json().get('paragraphs', [])
             main_types = ['LIST', 'TITLE', 'TEXT', 'FORMULA']
             title = None

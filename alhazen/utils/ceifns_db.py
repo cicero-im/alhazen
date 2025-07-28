@@ -97,7 +97,7 @@ def create_ceifns_database(db_name):
 
   # add tabular data about countries
   url = 'https://www.iban.com/country-codes'
-  page = requests.get(url)
+  page = requests.get(url, timeout=60)
   soup = BeautifulSoup(page.content, 'html.parser')
   table = soup.find('table')
   rows = table.find_all('tr')
